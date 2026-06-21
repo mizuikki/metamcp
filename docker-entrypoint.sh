@@ -18,12 +18,16 @@ wait_for_postgres() {
 run_migrations() {
     echo "Running database migrations..."
     cd /app/apps/backend
+    DRIZZLE_KIT_BIN="./node_modules/.bin/drizzle-kit"
     
     # Check if migrations need to be run
     if [ -d "drizzle" ] && [ "$(ls -A drizzle/*.sql 2>/dev/null)" ]; then
         echo "Found migration files, running migrations..."
-        # Use local drizzle-kit since env vars are available at system level in Docker
-        if pnpm exec drizzle-kit migrate; then
+        if [ ! -x "$DRIZZLE_KIT_BIN" ]; then
+            echo "❌ drizzle-kit binary not found at $DRIZZLE_KIT_BIN"
+            exit 1
+        fi
+        if "$DRIZZLE_KIT_BIN" migrate; then
             echo "Migrations completed successfully!"
         else
             echo "❌ Migration failed! Exiting..."
@@ -66,7 +70,13 @@ echo "✅ Backend server started successfully (PID: $BACKEND_PID)"
 # Start frontend
 echo "Starting frontend server..."
 cd /app/apps/frontend
-PORT=12008 pnpm start &
+NEXT_BIN="./node_modules/.bin/next"
+if [ ! -x "$NEXT_BIN" ]; then
+    echo "❌ next binary not found at $NEXT_BIN"
+    kill $BACKEND_PID 2>/dev/null || true
+    exit 1
+fi
+PORT=12008 "$NEXT_BIN" start &
 FRONTEND_PID=$!
 
 # Wait a moment for frontend to start

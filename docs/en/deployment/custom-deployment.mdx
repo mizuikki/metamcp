@@ -159,7 +159,10 @@ Key configurations to update:
 APP_URL=https://yourdomain.com
 
 # Database - CHANGE THE PASSWORD from default!
-DATABASE_URL=postgresql://postgres:YOUR_SECURE_PASSWORD@db:5432/metamcp
+# You can keep DATABASE_URL derived from POSTGRES_* as shown in example.env.
+# If you replace it with a custom DATABASE_URL, percent-encode any reserved
+# characters in the username or password.
+DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
 POSTGRES_PASSWORD=YOUR_SECURE_PASSWORD
 
 # Generate secure secrets - DO NOT use the example values!

@@ -156,7 +156,9 @@ openssl rand -hex 32 | base64
 APP_URL=https://yourdomain.com
 
 # 数据库 - 从默认值更改密码！
-DATABASE_URL=postgresql://postgres:YOUR_SECURE_PASSWORD@db:5432/metamcp
+# 可以保留 example.env 里基于 POSTGRES_* 的 DATABASE_URL 模板。
+# 如果改成自定义 DATABASE_URL，用户名和密码中的保留字符需要先做百分号编码。
+DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}
 POSTGRES_PASSWORD=YOUR_SECURE_PASSWORD
 
 # 生成安全密钥 - 不要使用示例值！
